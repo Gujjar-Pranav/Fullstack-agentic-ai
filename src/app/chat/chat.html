@@ -1,0 +1,97 @@
+<div class="min-h-screen flex items-center justify-center bg-neutral-950 p-4">
+  <div class="w-full max-w-3xl h-[90vh] bg-gradient-to-b from-neutral-900 to-neutral-950 rounded-3xl shadow-xl flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <header class="flex items-center gap-4 px-6 py-4 border-b border-neutral-800">
+      <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-teal-600 to-teal-500 text-white shadow-md text-2xl">
+        <span aria-hidden class="text-2xl">🐼</span>
+      </div>
+      <div class="flex-1">
+        <h1 class="text-lg font-semibold text-slate-100">Panda AI Chat</h1>
+        <p class="text-sm text-slate-400">Your AI assistant</p>
+      </div>
+      <button class="text-slate-400 hover:text-slate-200" (click)="clear()" title="Clear conversation">
+        <i class="bi bi-trash"></i>
+      </button>
+    </header>
+
+    <!-- Chat history -->
+    <section #chatHistory class="flex-1 overflow-auto px-6 py-6 space-y-4" id="chat-history">
+
+      <!-- Empty state -->
+      <div *ngIf="history().length === 0" class="flex items-center justify-center">
+        <div class="text-center text-slate-400 space-y-2">
+          <p class="text-sm">Welcome — start the conversation with Panda AI</p>
+          <p class="text-xs text-slate-500">Ask a question or say hello.</p>
+        </div>
+      </div>
+
+      <!-- Messages (grouped; static names above bubbles) -->
+      <div *ngFor="let m of history(); let i = index" class=""> 
+        <!-- Bot message -->
+        <div *ngIf="m.role === 'bot'" class="flex justify-start">
+          <div class="max-w-[72%] sm:max-w-[60%]">
+            <div *ngIf="i === 0 || history()[i-1].role !== 'bot'" class="text-xs text-slate-400 mb-1 label-bot">{{ m.name }}</div>
+            <div class="message-bubble bot">
+              <div class="whitespace-pre-wrap break-words">{{ m.text }}</div>
+            </div>
+            <div class="mt-2 text-xs text-slate-500">{{ formatTime(m.time) }}</div>
+          </div>
+        </div>
+
+        <!-- User message -->
+        <div *ngIf="m.role === 'user'" class="flex justify-end">
+          <div class="max-w-[72%] sm:max-w-[60%] text-right">
+            <div *ngIf="i === 0 || history()[i-1].role !== 'user'" class="text-xs text-teal-200 mb-1 label-user">You</div>
+            <div class="message-bubble user inline-block ml-auto">
+              <div class="whitespace-pre-wrap break-words">{{ m.text }}</div>
+            </div>
+            <div class="mt-2 text-xs text-slate-400 flex items-center gap-2 justify-end">
+              <span>{{ formatTime(m.time) }}</span>
+              <i class="bi bi-check2-all text-teal-300"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bot typing indicator -->
+      <div *ngIf="loading()" class="flex justify-start">
+        <div class="max-w-[70vw] sm:max-w-[60vw]">
+          <div class="text-xs text-slate-400 mb-1 label-bot">Panda</div>
+          <div class="bg-neutral-800 text-slate-300 rounded-2xl px-4 py-3 shadow">
+            <div class="typing-dots flex items-center gap-1">
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </div>
+            <div class="mt-2 w-48 h-3 bg-neutral-700 rounded animate-pulse"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Input -->
+    <form class="px-6 py-4 border-t border-neutral-800 flex items-center gap-3" (submit)="$event.preventDefault(); send()">
+      <input
+        class="flex-1 bg-neutral-900/60 placeholder:text-slate-500 text-slate-100 rounded-full py-3 px-4 focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-60"
+        type="text"
+        placeholder="Type a message..."
+        [value]="message()"
+        (input)="message.set($any($event.target).value)"
+        [disabled]="loading()"
+        aria-label="Message input"
+      />
+
+      <button
+        type="submit"
+        class="w-12 h-12 rounded-full bg-teal-500 hover:bg-teal-600 flex items-center justify-center text-white disabled:opacity-60"
+        [disabled]="loading() || !message().trim()"
+        aria-label="Send message"
+      >
+        <i class="bi bi-send-fill"></i>
+      </button>
+    </form>
+
+  </div>
+</div>
